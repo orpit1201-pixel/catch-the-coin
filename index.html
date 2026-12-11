@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142b38">
+<meta name="description" content="תפוס את המטבע! משחק מהיר וכיפי: תפסו כמה שיותר מטבעות ב-30 שניות, צברו נקודות ושברו את השיא האישי.">
+<meta property="og:title" content="תפוס את המטבע!">
+<meta property="og:description" content="יש לכם 30 שניות לתפוס כמה שיותר מטבעות. שחקו עכשיו!">
+<meta property="og:type" content="website">
+<meta name="robots" content="index,follow">
+<title>תפוס את המטבע!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:radial-gradient(circle at top,#315c53,#101f2a 75%);font-family:Arial,sans-serif;color:#fff;min-height:100vh}
+#app{max-width:520px;margin:auto}.screen{background:linear-gradient(150deg,#142b38,#20504d 60%,#101f2a);border:1px solid #b99a58;border-radius:20px;padding:18px;min-height:430px;box-shadow:0 12px 35px #0005}
+.gold{color:#f4d27b}.btn{background:linear-gradient(120deg,#f6dc91,#b98b38);color:#33230c;border:0;border-radius:13px;padding:13px;font-weight:900;font-size:16px;width:100%;cursor:pointer}.sub{background:#263e48;border:1px solid #a78a52;color:white;border-radius:12px;padding:11px;font-weight:800;cursor:pointer}
+.stat{background:#0d222d;border:1px solid #947947;border-radius:12px;padding:9px;text-align:center}.hidden{display:none!important}
+.avatar{border:2px solid #8e805b;background:#233e48;border-radius:15px;padding:10px;font-size:34px;cursor:pointer}.avatar.selected{border:3px solid #ffdc79;background:#52604c}
+input{background:#102630;color:white;border:1px solid #b69a5e;border-radius:10px;padding:12px;width:100%;font-size:16px}
+.coin{width:76px;height:76px;border-radius:50%;position:absolute;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle at 35% 25%,#fff0a9,#e4bd4d 55%,#9d7024);border:5px ridge #f4d77b;color:#604315;font-size:23px;font-weight:1000;box-shadow:0 5px 15px #0009;cursor:pointer;touch-action:manipulation}
+.coin.silver{background:radial-gradient(circle at 35% 25%,#fff,#c9d0d7 55%,#858c96);border-color:#e2e5e9;color:#303944}.coin small{font-size:11px}
+.field{height:290px;position:relative;overflow:hidden}.bank{background:linear-gradient(180deg,#263d40,#14282e);border:2px solid #b89a5b;border-radius:15px;overflow:hidden;position:relative}.bank:before{content:'🏦';position:absolute;inset:0;display:grid;place-items:center;font-size:120px;opacity:.13;pointer-events:none}
+.rank{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:8px;padding:11px;background:#102630;border:1px solid #786b4b;border-radius:12px}
+</style></head>
+<body><main id="app">
+<section id="profile" class="screen">
+ <div style="text-align:center"><div style="font-size:60px">🎮</div><h1 class="gold">יצירת השחקן שלי</h1><p>ברוך הבא! בוא ניצור לך דמות אישית.</p></div>
+ <label class="gold" for="playername">איך קוראים לך במשחק?</label><input id="playername" maxlength="16" placeholder="הקלד שם שחקן..." autocomplete="off">
+ <p class="gold">בחר את הדמות שלך:</p><div id="avatars" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+ <button class="avatar selected" data-avatar="🦸">🦸</button><button class="avatar" data-avatar="🥷">🥷</button><button class="avatar" data-avatar="🤖">🤖</button><button class="avatar" data-avatar="🧙">🧙</button><button class="avatar" data-avatar="🦊">🦊</button><button class="avatar" data-avatar="🐼">🐼</button><button class="avatar" data-avatar="🐯">🐯</button><button class="avatar" data-avatar="👑">👑</button></div>
+ <div id="preview" style="text-align:center;font-size:50px;margin:12px">🦸</div><button id="saveprofile" class="btn">✔ שמור והמשך</button><p id="profile-error" style="color:#ffb4b4;text-align:center"></p>
+</section>
+<section id="home" class="screen hidden" style="text-align:center">
+ <div style="font-size:65px">🏦</div><h1 class="gold">תפוס את המטבע!</h1><p>ברוך הבא, <span id="welcome"></span>!</p><div id="home-avatar" style="font-size:60px">🦸</div>
+ <p>יש לך 30 שניות לתפוס כמה שיותר שקלים!</p><div class="stat"><div>🏆 השיא האישי שלך</div><div id="homebest" class="gold" style="font-size:30px;font-weight:bold">0 ₪</div></div><br>
+ <button id="start" class="btn">▶ התחל משחק</button><br><br><button id="leader-open" class="sub" style="width:100%">🏆 טבלת המובילים</button><br><br><button id="edit-profile" class="sub" style="width:100%">✏️ שינוי שם ודמות</button>
+</section>
+<section id="game" class="screen hidden">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b class="gold">🪙 תפוס את המטבע!</b><div><button id="pause" class="sub">⏸ עצור</button> <button id="quit" class="sub">סיים</button></div></div>
+ <p style="text-align:center"><span id="game-avatar">🦸</span> <span id="game-name">שחקן</span></p>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div class="stat">⏱ זמן<div id="time" class="gold" style="font-size:25px">30</div></div><div class="stat">💰 כסף<div id="score" class="gold" style="font-size:25px">0 ₪</div></div><div class="stat">🏆 שיא<div id="best" class="gold" style="font-size:25px">0 ₪</div></div></div>
+ <div class="bank"><div id="field" class="field"><button id="coin" class="coin" aria-label="תפוס מטבע"><span>₪</span><small id="coinval">10</small></button></div></div>
+ <p id="hint" style="text-align:center">לחץ על המטבע כדי לאסוף אותו!</p><button id="resume" class="btn hidden">▶ המשך משחק</button>
+</section>
+<section id="results" class="screen hidden" style="text-align:center"><div style="font-size:60px">🏆</div><h1 class="gold">כל הכבוד, <span id="resultname"></span>!</h1><div id="resultavatar" style="font-size:50px">🦸</div><p>הצלחת לאסוף:</p><div id="finalscore" class="gold" style="font-size:48px;font-weight:bold">0 ₪</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="stat">השיא האישי<div id="record" class="gold" style="font-size:24px">0 ₪</div></div><div class="stat">בסיבוב הזה<div id="roundscore" class="gold" style="font-size:24px">0 ₪</div></div></div>
+ <p id="resultmessage" class="gold"></p><button id="again" class="btn">🔄 שחק שוב</button><br><br><button id="result-leaders" class="sub" style="width:100%">🏆 טבלת המובילים</button><br><br><button id="result-home" class="sub" style="width:100%">⌂ למסך הראשי</button></section>
+<section id="leaders" class="screen hidden"><div style="text-align:center"><div style="font-size:50px">🏆</div><h1 class="gold">טבלת המובילים</h1><p>מי האלוף של הבנק?</p></div><div id="leaderlist" style="display:flex;flex-direction:column;gap:8px"></div><p id="empty-leaders" class="hidden" style="text-align:center">עדיין אין תוצאות. תהיה הראשון בטבלה! 🥇</p><button id="leader-home" class="btn">חזרה למסך הראשי</button></section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let name='',avatar='🦸',score=0,best=0,time=30,active=false,paused=false,tick=null,value=10,leaders=[];
+try{name=localStorage.getItem('catchProName')||'';avatar=localStorage.getItem('catchProAvatar')||'🦸';best=Number(localStorage.getItem('catchProBest'))||0;leaders=JSON.parse(localStorage.getItem('catchProLeaders')||'[]')}catch(e){}
+function show(id){['profile','home','game','results','leaders'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function update(){$('homebest').textContent=best+' ₪';$('best').textContent=best+' ₪';$('score').textContent=score+' ₪';$('time').textContent=time}
+function setProfile(){$('welcome').textContent=name;$('home-avatar').textContent=avatar;$('game-name').textContent=name;$('game-avatar').textContent=avatar;$('resultname').textContent=name;$('resultavatar').textContent=avatar;update()}
+function stopTimer(){clearInterval(tick);tick=null}
+function moveCoin(){let f=$('field'),c=$('coin'),mx=Math.max(0,f.clientWidth-c.offsetWidth-5),my=Math.max(0,f.clientHeight-c.offsetHeight-5);c.style.left=(5+Math.random()*mx)+'px';c.style.top=(5+Math.random()*my)+'px';value=[1,2,5,10][Math.floor(Math.random()*4)];$('coinval').textContent=value;c.classList.toggle('silver',value===1||value===5);c.animate([{transform:'scale(.25) rotate(-30deg)',opacity:.3},{transform:'scale(1)',opacity:1}],{duration:200})}
+function renderLeaders(){let list=$('leaderlist');list.replaceChildren();let sorted=[...leaders].sort((a,b)=>b.score-a.score).slice(0,10);$('empty-leaders').classList.toggle('hidden',sorted.length>0);sorted.forEach((p,i)=>{let row=document.createElement('div');row.className='rank';let medal=document.createElement('b');medal.className='gold';medal.textContent=['🥇','🥈','🥉'][i]||('#'+(i+1));let who=document.createElement('b');who.textContent=p.avatar+' '+p.name;let points=document.createElement('b');points.className='gold';points.textContent=p.score+' ₪';row.append(medal,who,points);list.append(row)})}
+function saveLeader(){let old=leaders.find(p=>p.name===name);if(old){old.score=Math.max(old.score,score);old.avatar=avatar}else leaders.push({name,avatar,score});leaders.sort((a,b)=>b.score-a.score);leaders=leaders.slice(0,50);try{localStorage.setItem('catchProLeaders',JSON.stringify(leaders))}catch(e){}}
+function finish(){if(!active)return;active=false;paused=false;stopTimer();if(score>best){best=score;try{localStorage.setItem('catchProBest',String(best))}catch(e){}}saveLeader();$('finalscore').textContent=score+' ₪';$('roundscore').textContent=score+' ₪';$('record').textContent=best+' ₪';$('resultmessage').textContent=score>=best&&score>0?'🌟 שיא חדש! מדהים!':'כל הכבוד על המשחק!';update();show('results')}
+function start(){stopTimer();score=0;time=30;active=true;paused=false;$('pause').textContent='⏸ עצור';$('resume').classList.add('hidden');setProfile();show('game');moveCoin();$('hint').textContent='לחץ על המטבע כדי לאסוף אותו!';tick=setInterval(()=>{if(!active||paused)return;time--;update();if(time<=0)finish()},1000)}
+$('avatars').querySelectorAll('.avatar').forEach(b=>b.onclick=()=>{avatar=b.dataset.avatar;$('avatars').querySelectorAll('.avatar').forEach(x=>x.classList.toggle('selected',x===b));$('preview').textContent=avatar});
+$('saveprofile').onclick=()=>{let n=$('playername').value.trim();if(!n){$('profile-error').textContent='צריך לבחור שם לפני שממשיכים 🙂';return}name=n;try{localStorage.setItem('catchProName',name);localStorage.setItem('catchProAvatar',avatar)}catch(e){}$('profile-error').textContent='';setProfile();show('home')};
+$('playername').value=name;$('avatars').querySelectorAll('.avatar').forEach(b=>b.classList.toggle('selected',b.dataset.avatar===avatar));$('preview').textContent=avatar;if(name){setProfile();show('home')}else show('profile');
+$('edit-profile').onclick=()=>{$('playername').value=name;$('preview').textContent=avatar;show('profile')};
+$('start').onclick=start;$('again').onclick=start;
+$('coin').onclick=()=>{if(!active||paused)return;score+=value;if(score>best){best=score;try{localStorage.setItem('catchProBest',String(best))}catch(e){}}update();moveCoin();$('hint').textContent='+'+value+' ₪! תפסת מטבע! 💰'};
+$('pause').onclick=()=>{if(!active)return;paused=!paused;$('pause').textContent=paused?'▶ המשך':'⏸ עצור';$('resume').classList.toggle('hidden',!paused);$('coin').style.pointerEvents=paused?'none':'auto';$('hint').textContent=paused?'המשחק מושהה.':'המשחק ממשיך! תפוס מטבעות!'};
+$('resume').onclick=()=>{paused=false;$('pause').textContent='⏸ עצור';$('resume').classList.add('hidden');$('coin').style.pointerEvents='auto';$('hint').textContent='קדימה, תפסו מטבעות!'};
+$('quit').onclick=finish;$('leader-open').onclick=()=>{renderLeaders();show('leaders')};$('result-leaders').onclick=()=>{renderLeaders();show('leaders')};$('leader-home').onclick=()=>{setProfile();show('home')};$('result-home').onclick=()=>{setProfile();show('home')};
+})();
+</script></body></html>
